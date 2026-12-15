@@ -1,0 +1,37 @@
+[
+  {
+    "id": "CASE-001",
+    "customerName": "John Smith",
+    "identityNumber": "PAN123456",
+    "address": "New Delhi, India",
+    "employment": "Software Engineer",
+    "documents": [
+      "PAN Card",
+      "Address Proof",
+      "Employment Proof"
+    ],
+    "requiredDocuments": [
+      "PAN Card",
+      "Address Proof",
+      "Employment Proof"
+    ],
+    "riskIndicators": []
+  },
+  {
+    "id": "CASE-002",
+    "customerName": "David Brown",
+    "identityNumber": "INVALID",
+    "address": "New Delhi",
+    "employment": "Business Owner",
+    "documents": ["PAN Card"],
+    "requiredDocuments": [
+      "PAN Card",
+      "Address Proof",
+      "Employment Proof"
+    ],
+    "riskIndicators": [
+      "Address mismatch",
+      "Identity discrepancy"
+    ]
+  }
+]
