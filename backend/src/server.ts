@@ -1,5 +1,6 @@
 import "dotenv/config";
 import app from "./app.js";
+import "./database/seed.js";
 
 const PORT = Number(process.env.PORT) || 5001;
 

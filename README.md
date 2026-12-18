@@ -1,170 +1,208 @@
 # Multi-Agent Onboarding Case Reviewer
 
-A full-stack multi-agent application designed to review synthetic banking onboarding cases and generate consolidated recommendations using specialised agents and supervisor-based orchestration.
+A full-stack TypeScript application that reviews synthetic banking onboarding cases using specialised agents and a supervisor-based workflow.
 
-## Project Overview
+## Features
 
-The application coordinates multiple specialised agents to review customer onboarding information, identify inconsistencies, evaluate risk indicators, and generate an explainable recommendation.
-
-The system supports two autonomy modes:
-- **Human Approval Required:** Every recommendation requires human approval.
-- **Human Review Only on Exception:** Normal cases proceed automatically, while exceptional cases are flagged for manual review.
+- View and select synthetic onboarding cases.
+- Evaluate document completeness.
+- Validate identity information.
+- Evaluate predefined risk indicators.
+- Generate APPROVE, REJECT, or REFER recommendations.
+- View agent findings and workflow execution trace.
+- Support two autonomy modes:
+  - HUMAN_APPROVAL
+  - EXCEPTION_ONLY
+- Retry failed agent executions.
+- Store onboarding data using SQLite.
+- Run automated tests using Vitest.
 
 ## Technology Stack
 
 | Layer | Technology |
 |---|---|
 | Frontend | React, TypeScript, Vite |
-| UI | Tailwind CSS |
+| Styling | CSS |
 | Backend | Node.js, Express, TypeScript |
 | Database | SQLite |
 | Validation | Zod |
-| Agent Orchestration | Custom TypeScript Supervisor |
+| Orchestration | Custom TypeScript Supervisor |
 | Testing | Vitest |
 
 ## Architecture
 
-The application follows a modular architecture with clear frontend and backend separation.
+React Dashboard
+    |
+    v
+Express REST API
+    |
+    v
+Supervisor / Orchestrator
+    |
+    +--> Document Completeness Agent
+    |
+    +--> Identity Consistency Agent
+    |
+    +--> Risk Indicator Agent
+    |
+    v
+Recommendation Agent
+    |
+    v
+Final Workflow Result
 
-### Specialised Agents
+SQLite is used for persistence.
 
-1. **Document Completeness Agent**
-   - Checks required supporting documents.
-   - Identifies missing or incomplete documents.
+## Agent Responsibilities
 
-2. **Identity Consistency Agent**
-   - Validates consistency of customer identity information.
-   - Identifies mismatched customer details.
+### 1. Document Completeness Agent
+Compares submitted documents with required documents and identifies missing documents.
 
-3. **Risk Indicator Agent**
-   - Evaluates predefined risk indicators.
-   - Identifies potential risk conditions.
+### 2. Identity Consistency Agent
+Validates identity information and checks basic address consistency.
 
-4. **Recommendation Agent**
-   - Consolidates findings from specialised agents.
-   - Produces an explainable onboarding recommendation.
+### 3. Risk Indicator Agent
+Evaluates predefined risk indicators and assigns a risk level.
 
-### Supervisor / Orchestrator
+### 4. Recommendation Agent
+Combines structured agent findings and produces an explainable recommendation.
 
-The supervisor coordinates the complete workflow:
+## Supervisor Workflow
 
 1. Receives an onboarding case.
 2. Initializes workflow state.
-3. Executes specialised agents.
-4. Collects structured agent outputs.
-5. Handles failures and retries.
-6. Passes findings to the recommendation agent.
-7. Determines the final workflow status.
+3. Executes specialised agents sequentially.
+4. Collects typed agent results.
+5. Retries failed agent execution once.
+6. Passes findings to the Recommendation Agent.
+7. Generates the final recommendation.
+8. Records execution trace and workflow status.
 
-## Workflow
+## Autonomy Modes
 
-```text
-Onboarding Case
-      |
-      v
-Supervisor / Orchestrator
-      |
-      +---- Document Agent
-      |
-      +---- Identity Agent
-      |
-      +---- Risk Agent
-      |
-      v
-Recommendation Agent
-      |
-      v
-Final Recommendation
-      |
-      +---- Human Approval Required
-      |
-      +---- Review on Exception
-```
+**HUMAN_APPROVAL:** The workflow marks every recommendation as requiring human approval.
 
-## Project Structure
+**EXCEPTION_ONLY:** Non-approval recommendations are flagged for manual review.
 
-```text
-onboarding-case-reviewer/
-├── frontend/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       ├── types/
-│       └── hooks/
-├── backend/
-│   ├── src/
-│   │   ├── agents/
-│   │   ├── orchestrator/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── database/
-│   │   ├── types/
-│   │   ├── middleware/
-│   │   └── utils/
-│   ├── tests/
-│   └── data/
-├── README.md
-├── .env.example
-└── .gitignore
-```
+Note: This prototype sets workflow flags. It does not implement an actual human approval action or execute banking transactions.
 
-## Setup Instructions
+## Getting Started
 
-Installation and execution instructions will be updated after implementation.
+### Prerequisites
+- Node.js
+- npm
+
+### Backend
+
+Open a terminal:
+
+    cd backend
+    npm install
+    PORT=5001 npm run dev
+
+Backend API:
+
+    http://localhost:5001
+
+Health endpoint:
+
+    http://localhost:5001/api/health
+
+### Frontend
+
+Open another terminal from the project root:
+
+    cd frontend
+    npm install
+    npm run dev
+
+Open the Vite URL shown in the terminal, normally:
+
+    http://localhost:5173
+
+### Run Tests
+
+From the backend directory:
+
+    npm test
+
+The current automated tests cover:
+- Approval of a valid onboarding case.
+- Rejection of a high-risk onboarding case.
+- Human approval mode.
+- Retry after temporary agent failure.
+
+### Build Frontend
+
+From the frontend directory:
+
+    npm run build
 
 ## Synthetic Data
 
-The application uses synthetic onboarding information exclusively. No real customer or banking information is used.
+The project uses synthetic customer onboarding records only. No real customer or banking information should be uploaded or used.
 
-## Engineering Considerations
+## Engineering Decisions
 
-- Strong TypeScript contracts between agents.
-- Explicit agent responsibilities.
-- Centralised workflow state management.
-- Controlled agent hand-offs.
-- Defined termination conditions.
-- Error handling and retry mechanisms.
-- Execution traces and auditability.
-- Separation of AI recommendations from executable actions.
+- TypeScript interfaces define contracts between agents.
+- The supervisor controls execution order and workflow state.
+- Agent outputs use structured data instead of unstructured text.
+- Retry attempts are bounded to prevent infinite execution.
+- Execution traces support auditability.
+- Recommendations are separate from executable banking actions.
+- SQLite is used for a lightweight local prototype.
 
-## Assumptions
+## AI Implementation and Limitations
 
-- Customer onboarding information is synthetic.
-- Agent implementations may use deterministic mocked AI.
-- Recommendations are generated from structured agent findings.
-- Human approval is kept separate from automated recommendations.
+The current agents use deterministic, rule-based logic to demonstrate a multi-agent architecture. They are not powered by a live LLM.
+
+The Recommendation Agent consolidates structured outputs from the specialist agents.
+
+This approach makes the prototype predictable and testable. A production implementation could integrate an enterprise LLM with structured output validation and evaluation.
 
 ## Security Considerations
 
-- No real banking or customer information is stored.
-- Environment variables are used for configuration.
-- Input validation is applied to incoming requests.
-- Recommendations do not independently authorise real banking operations.
+- Use synthetic data only.
+- Do not commit API keys, passwords, or real customer data.
+- Validate incoming API data.
+- Keep recommendations separate from real financial actions.
+- Production deployment would require authentication, role-based access control, encryption, secure document storage, and audit controls.
 
-## Productionisation
+## Production Improvements
 
-A production implementation could introduce:
-- Enterprise LLM providers.
-- Persistent PostgreSQL storage.
+Potential future improvements include:
+- Enterprise LLM integration.
+- PostgreSQL for production persistence.
 - Authentication and role-based access control.
-- Secure document storage.
-- Centralised monitoring and audit logging.
-- Advanced agent evaluation and observability.
-- Human-in-the-loop approval workflows.
+- Secure document upload and extraction.
+- Human approval interface and audit history.
+- Monitoring, evaluation, and agent observability.
+- More advanced workflow orchestration.
 
-## Future Improvements
+## Project Structure
 
-- Integration with LangGraph for advanced workflow orchestration.
-- Real LLM-powered agent implementations.
-- Document extraction and verification.
-- Improved risk evaluation.
-- Human feedback-based agent evaluation.
+    onboarding-case-reviewer/
+    ├── backend/
+    │   ├── src/
+    │   │   ├── agents/
+    │   │   ├── orchestrator/
+    │   │   ├── routes/
+    │   │   ├── services/
+    │   │   ├── database/
+    │   │   └── types/
+    │   ├── tests/
+    │   └── data/
+    ├── frontend/
+    │   └── src/
+    │       ├── app/
+    │       ├── pages/
+    │       ├── services/
+    │       ├── styles/
+    │       └── types/
+    ├── .env.example
+    └── README.md
 
 ## AI Development Tools
 
-AI-assisted development tools may be used during implementation. Specific tools and their contributions will be disclosed in the final submission.
+AI-assisted development tools were used during implementation. The developer reviewed and adapted the generated code, tested the workflow, and made implementation decisions.
 
-## Current Implementation Status
-
-Under development.

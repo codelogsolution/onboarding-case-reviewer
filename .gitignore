@@ -8,7 +8,7 @@ dist/
 build/
 coverage/
 .env
-.env.example
+!.env.example
 
 # Environment variables
 .env
@@ -49,3 +49,7 @@ temp/
 
 # Testing
 .nyc_output/
+
+# SQLite runtime files
+backend/data/*.db-shm
+backend/data/*.db-wal
